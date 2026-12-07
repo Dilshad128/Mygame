@@ -1,1 +1,102 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Fire Style Game</title>
+<style>
+body{margin:0;background:#111;color:white;text-align:center;font-family:Arial;overflow:hidden}
+canvas{background:#1a1a2e;display:block;margin:10px auto;border:2px solid #00ffcc}
+.btn{padding:15px 25px;font-size:20px;margin:5px;background:#00ffcc;border:none;border-radius:10px;font-weight:bold}
+.fire{background:#ff3333;color:white}
+</style>
+</head>
+<body>
+<h2>🔥 FREE FIRE STYLE GAME 🔥</h2>
+<p>Score: <span id="score">0</span> | Health: <span id="health">100</span></p>
+<canvas id="game" width="350" height="400"></canvas>
+<br>
+<button class="btn" ontouchstart="move=-5" ontouchend="move=0" onmousedown="move=-5" onmouseup="move=0">◀ LEFT</button>
+<button class="btn fire" onclick="shoot()">🔫 FIRE</button>
+<button class="btn" ontouchstart="move=5" ontouchend="move=0" onmousedown="move=5" onmouseup="move=0">RIGHT ▶</button>
+
+<script>
+let canvas=document.getElementById('game');
+let ctx=canvas.getContext('2d');
+let player={x:160,y:340,w:30,h:40};
+let bullets=[];
+let enemies=[];
+let move=0, score=0, health=100;
+
+function shoot(){
+  bullets.push({x:player.x+13, y:player.y, w:4, h:10});
+}
+
+function spawnEnemy(){
+  enemies.push({x:Math.random()*320, y:-30, w:30, h:30});
+}
+setInterval(spawnEnemy, 1500);
+
+function loop(){
+  ctx.clearRect(0,0,350,400);
+  
+  // Player move
+  player.x += move;
+  if(player.x<0) player.x=0;
+  if(player.x>320) player.x=320;
+  
+  // Draw Player (Neela)
+  ctx.fillStyle='cyan';
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  // Gun
+  ctx.fillStyle='yellow';
+  ctx.fillRect(player.x+12, player.y-15, 6, 15);
+  
+  // Bullets
+  ctx.fillStyle='yellow';
+  for(let i=bullets.length-1;i>=0;i--){
+    bullets[i].y -= 7;
+    ctx.fillRect(bullets[i].x, bullets[i].y, bullets[i].w, bullets[i].h);
+    if(bullets[i].y<0) bullets.splice(i,1);
+  }
+  
+  // Enemies (Laal Dushman)
+  ctx.fillStyle='red';
+  for(let i=enemies.length-1;i>=0;i--){
+    enemies[i].y += 2;
+    ctx.fillRect(enemies[i].x, enemies[i].y, enemies[i].w, enemies[i].h);
+    
+    // Dushman neeche gaya to health kam
+    if(enemies[i].y>400){
+      enemies.splice(i,1);
+      health -= 10;
+      document.getElementById('health').innerText=health;
+      continue;
+    }
+    
+    // Goli lagi?
+    for(let j=bullets.length-1;j>=0;j--){
+      if(bullets[j].x < enemies[i].x+30 && bullets[j].x+4 > enemies[i].x && bullets[j].y < enemies[i].y+30 && bullets[j].y+10 > enemies[i].y){
+        enemies.splice(i,1);
+        bullets.splice(j,1);
+        score += 10;
+        document.getElementById('score').innerText=score;
+        break;
+      }
+    }
+  }
+  
+  if(health<=0){
+    ctx.fillStyle='white';
+    ctx.font='30px Arial';
+    ctx.fillText('GAME OVER', 80, 200);
+    return;
+  }
+  
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
